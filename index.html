@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MediCitas</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden><path d="M12 2l2.2 4.6L19 8l-3.4 2.9L16.6 16 12 13.6 7.4 16l1  -5.1L5 8l4.8-1.4L12 2z" /></svg>
+        <h1>MediCitas</h1>
+      </div>
+      <nav class="nav-actions">
+        <button class="btn btn-ghost" onclick="goTo('home')">Inicio</button>
+        <button class="btn" onclick="goTo('login')">Iniciar sesión</button>
+        <button class="btn btn-accent" onclick="goTo('register')">Registrarse</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap main" id="app-root">
+    <!-- HOME -->
+    <section class="card" id="home">
+      <h2>Bienvenido a MediCitas</h2>
+      <p class="muted">Reserva y gestiona citas médicas de forma simple. Puedes registrarte como paciente o administrador.</p>
+
+      <div class="grid-3 mt">
+        <div class="info-card">
+          <svg aria-hidden class="icon"><circle cx="12" cy="8" r="3"></circle><path d="M6 20c0-3 4-5 6-5s6 2 6 5"></path></svg>
+          <h4>Pacientes</h4>
+          <p class="muted">Reserva citas y administra tu historial.</p>
+        </div>
+
+        <div class="info-card">
+          <svg aria-hidden class="icon"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>
+          <h4>Administradores</h4>
+          <p class="muted">Gestiona consultorios y revisa estadísticas.</p>
+        </div>
+
+        <div class="info-card">
+          <svg aria-hidden class="icon"><path d="M3 12h18"/></svg>
+          <h4>Estadísticas</h4>
+          <p class="muted">Visualiza datos clave de uso y demanda.</p>
+        </div>
+      </div>
+
+      <div class="hero-cta mt">
+        <button class="btn btn-accent large" onclick="goTo('register')">Crear cuenta</button>
+        <button class="btn large" onclick="goTo('login')">Entrar</button>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section class="card hidden" id="register">
+      <h2>Registro</h2>
+      <form id="formRegister" class="form">
+        <label>Tipo de cuenta</label>
+        <select id="regType" required>
+          <option value="paciente">Paciente</option>
+          <option value="admin">Administrador</option>
+        </select>
+
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="tu@correo.com" required />
+
+        <label>Contraseña</label>
+        <input type="password" id="regPass" placeholder="mínimo 6 caracteres" minlength="6" required />
+
+        <div class="row">
+          <button type="submit" class="btn btn-accent">Crear cuenta</button>
+          <button type="button" class="btn btn-ghost" onclick="goTo('home')">Volver</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="card hidden" id="login">
+      <h2>Iniciar sesión</h2>
+      <form id="formLogin" class="form">
+        <label>Email</label>
+        <input type="email" id="logEmail" placeholder="tu@correo.com" required />
+
+        <label>Contraseña</label>
+        <input type="password" id="logPass" placeholder="contraseña" required />
+
+        <div class="row">
+          <button type="submit" class="btn">Entrar</button>
+          <button type="button" class="btn btn-ghost" onclick="goTo('home')">Volver</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PACIENTE PANEL -->
+    <section class="hidden" id="pacientePanel">
+      <div class="panel-header">
+        <h2>Panel del Paciente</h2>
+        <div>
+          <button class="btn btn-ghost" onclick="logout()">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="grid-2 mt">
+        <div class="card subtle">
+          <h3>Reservar Nueva Cita</h3>
+          <form id="formBook" class="form">
+            <label>Especialidad</label>
+            <select id="especialidad" required>
+              <option>Medicina General</option>
+              <option>Pediatría</option>
+              <option>Odontología</option>
+              <option>Cardiología</option>
+            </select>
+
+            <div class="row">
+              <div class="col">
+                <label>Fecha</label>
+                <input type="date" id="fecha" required />
+              </div>
+              <div class="col">
+                <label>Hora</label>
+                <input type="time" id="hora" required />
+              </div>
+            </div>
+
+            <button class="btn btn-accent">Reservar cita</button>
+          </form>
+        </div>
+
+        <div class="card subtle">
+          <h3>Mis Próximas Citas</h3>
+          <div id="appointmentsList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section class="hidden" id="adminPanel">
+      <div class="panel-header">
+        <h2>Panel del Administrador</h2>
+        <div>
+          <button class="btn btn-ghost" onclick="logout()">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="grid-3 mt">
+        <div class="card subtle">
+          <h4>Total de Citas</h4>
+          <p class="big" id="totalCitas">0</p>
+        </div>
+
+        <div class="card subtle">
+          <h4>Consultorios</h4>
+          <div class="form-inline">
+            <input id="newOfficeName" placeholder="Nombre consultorio" />
+            <input id="newOfficeSpec" placeholder="Especialidad" />
+            <button class="btn" onclick="addOffice()">Agregar</button>
+          </div>
+          <div id="officeList" class="list mt-sm"></div>
+        </div>
+
+        <div class="card subtle">
+          <h4>Estadísticas</h4>
+          <p class="muted">Citas por especialidad (simple)</p>
+          <div id="stats" class="mt-sm"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="footer">
+    <div class="wrap muted"></div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
